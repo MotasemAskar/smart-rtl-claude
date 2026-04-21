@@ -1,0 +1,134 @@
+/* ============================================================
+   Smart RTL for Claude — Stylesheet
+   Goal: make RTL paragraphs read naturally WITHOUT flipping
+         the Claude UI or breaking code blocks.
+   ============================================================ */
+
+/* ─────────── 1. Bullet / number markers (the main fix) ───────────
+   When <ul>/<ol> has dir="rtl", browsers put the marker on the
+   right — but only if padding is also on the right. Most sites
+   ship `padding-left` via Tailwind resets, which strands the
+   marker in the wrong column. We swap padding here. */
+html[data-rtl-ext="on"] ul[dir="rtl"],
+html[data-rtl-ext="on"] ol[dir="rtl"] {
+  padding-right: 1.625em !important;
+  padding-left: 0 !important;
+  text-align: right;
+  list-style-position: outside;
+}
+
+html[data-rtl-ext="on"] ul[dir="ltr"],
+html[data-rtl-ext="on"] ol[dir="ltr"] {
+  padding-left: 1.625em !important;
+  padding-right: 0 !important;
+  text-align: left;
+}
+
+/* Nested lists: inherit parent alignment */
+html[data-rtl-ext="on"] [dir="rtl"] ul,
+html[data-rtl-ext="on"] [dir="rtl"] ol {
+  padding-right: 1.625em;
+  padding-left: 0;
+}
+
+/* List items themselves */
+html[data-rtl-ext="on"] li[dir="rtl"]  { text-align: right; }
+html[data-rtl-ext="on"] li[dir="ltr"]  { text-align: left;  }
+
+/* ─────────── 2. Paragraph / heading alignment ─────────── */
+html[data-rtl-ext="on"] p[dir="rtl"],
+html[data-rtl-ext="on"] h1[dir="rtl"],
+html[data-rtl-ext="on"] h2[dir="rtl"],
+html[data-rtl-ext="on"] h3[dir="rtl"],
+html[data-rtl-ext="on"] h4[dir="rtl"],
+html[data-rtl-ext="on"] h5[dir="rtl"],
+html[data-rtl-ext="on"] h6[dir="rtl"],
+html[data-rtl-ext="on"] blockquote[dir="rtl"],
+html[data-rtl-ext="on"] dd[dir="rtl"],
+html[data-rtl-ext="on"] dt[dir="rtl"],
+html[data-rtl-ext="on"] figcaption[dir="rtl"],
+html[data-rtl-ext="on"] summary[dir="rtl"] {
+  text-align: right;
+}
+
+html[data-rtl-ext="on"] p[dir="ltr"],
+html[data-rtl-ext="on"] h1[dir="ltr"],
+html[data-rtl-ext="on"] h2[dir="ltr"],
+html[data-rtl-ext="on"] h3[dir="ltr"],
+html[data-rtl-ext="on"] h4[dir="ltr"],
+html[data-rtl-ext="on"] h5[dir="ltr"],
+html[data-rtl-ext="on"] h6[dir="ltr"],
+html[data-rtl-ext="on"] blockquote[dir="ltr"] {
+  text-align: left;
+}
+
+/* Blockquote border flips to the right in RTL */
+html[data-rtl-ext="on"] blockquote[dir="rtl"] {
+  border-right-width: 3px;
+  border-left-width: 0;
+  padding-right: 1em;
+  padding-left: 0;
+}
+
+/* ─────────── 3. Code block protection (never flip) ─────────── */
+html[data-rtl-ext="on"] pre,
+html[data-rtl-ext="on"] pre *,
+html[data-rtl-ext="on"] code,
+html[data-rtl-ext="on"] kbd,
+html[data-rtl-ext="on"] samp,
+html[data-rtl-ext="on"] .hljs,
+html[data-rtl-ext="on"] [class*="language-"],
+html[data-rtl-ext="on"] [class*="hljs-"] {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate !important;
+}
+
+/* Inline code inside an RTL paragraph: keep the code itself LTR,
+   but let it sit naturally in the line. */
+html[data-rtl-ext="on"] [dir="rtl"] :not(pre) > code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+/* ─────────── 4. Tables ─────────── */
+html[data-rtl-ext="on"] [dir="rtl"] table {
+  direction: rtl;
+}
+html[data-rtl-ext="on"] td[dir="rtl"],
+html[data-rtl-ext="on"] th[dir="rtl"] { text-align: right; }
+html[data-rtl-ext="on"] td[dir="ltr"],
+html[data-rtl-ext="on"] th[dir="ltr"] { text-align: left; }
+
+/* ─────────── 5. Input box (contenteditable) ───────────
+   Let the browser auto-detect direction per paragraph. This
+   is the single cleanest fix for the chat textarea. */
+html[data-rtl-ext="on"] [contenteditable="true"],
+html[data-rtl-ext="on"] [contenteditable="true"] * {
+  unicode-bidi: plaintext;
+}
+
+/* ─────────── 6. UI armor ───────────
+   The extension must NOT flip buttons, menus, sidebars, or
+   the top nav. We explicitly re-assert LTR on those regions
+   so stray Arabic labels don't cascade. */
+html[data-rtl-ext="on"] nav,
+html[data-rtl-ext="on"] header,
+html[data-rtl-ext="on"] aside,
+html[data-rtl-ext="on"] [role="navigation"],
+html[data-rtl-ext="on"] [role="menu"],
+html[data-rtl-ext="on"] [role="menubar"],
+html[data-rtl-ext="on"] [role="dialog"] > header,
+html[data-rtl-ext="on"] button,
+html[data-rtl-ext="on"] [role="button"] {
+  direction: ltr;
+}
+
+/* But let the text INSIDE buttons still auto-detect so labels
+   like "إرسال" don't look broken */
+html[data-rtl-ext="on"] button,
+html[data-rtl-ext="on"] [role="button"] {
+  unicode-bidi: plaintext;
+}
